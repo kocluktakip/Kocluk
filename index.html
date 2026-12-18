@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Koçluk Takip Sistemi</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="apple-touch-icon" href="logo.png">
   <style>
     * {
       box-sizing: border-box;
@@ -41,23 +43,30 @@
     }
 
     .brand-icon {
-      width: 60px;
-      height: 60px;
+      width: 64px;
+      height: 64px;
       margin: 0 auto 12px;
-      background: linear-gradient(135deg, #2563eb, #06b6d4);
-      border-radius: 16px;
+      background: #0f172a;
+      border-radius: 18px;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
     }
 
     .brand-icon.small {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       margin: 0;
-      font-size: 18px;
-      border-radius: 10px;
+      border-radius: 11px;
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .brand h1 {
@@ -207,6 +216,21 @@
       cursor: not-allowed;
     }
 
+    .secondary-btn {
+      padding: 9px 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: #f8fafc;
+    }
+
     .auto-w {
       width: auto;
       white-space: nowrap;
@@ -294,6 +318,20 @@
     .avatar.large {
       width: 68px;
       height: 68px;
+    }
+
+    .group-badge-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1d4ed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
     }
 
     .nav-menu {
@@ -534,17 +572,6 @@
       margin-top: 6px;
     }
 
-    .same-grade-note {
-      font-size: 11px;
-      color: #b45309;
-      background: #fef3c7;
-      padding: 2px 8px;
-      border-radius: 99px;
-      display: inline-block;
-      margin-top: 6px;
-      font-weight: 600;
-    }
-
     .branch-badge {
       display: inline-block;
       margin-top: 5px;
@@ -573,15 +600,66 @@
       background: #fecaca;
     }
 
+    /* --- GRUP OLUŞTURMA PANELİ --- */
+    .group-creator-card {
+      margin-bottom: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .group-creator-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .group-creator-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .member-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      margin: 10px 0 14px;
+      max-height: 190px;
+      overflow-y: auto;
+      padding: 4px;
+    }
+
+    .member-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .member-option input {
+      width: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+
     /* --- İLETİŞİM / AYRI MESAJLAŞMA ALANI --- */
     .chat-layout {
       display: grid;
-      grid-template-columns: 270px 1fr;
+      grid-template-columns: 280px 1fr;
       background: #ffffff;
       border-radius: 16px;
       overflow: hidden;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      height: 540px;
+      height: 550px;
     }
 
     .chat-sidebar {
@@ -591,14 +669,21 @@
     }
 
     .chat-sidebar-title {
-      padding: 14px 16px;
+      padding: 12px 16px;
       font-weight: 700;
+      font-size: 13px;
+      color: #334155;
       border-bottom: 1px solid #e2e8f0;
       background: #f8fafc;
     }
 
     .chat-contacts {
       overflow-y: auto;
+      max-height: 250px;
+    }
+
+    .chat-contacts.tall {
+      max-height: none;
       flex: 1;
     }
 
@@ -606,7 +691,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       cursor: pointer;
       border-bottom: 1px solid #f1f5f9;
     }
@@ -627,6 +712,17 @@
       font-weight: 700;
       border-bottom: 1px solid #e2e8f0;
       background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chat-submeta {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
     }
 
     .chat-messages {
@@ -636,6 +732,13 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .msg-sender {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      opacity: 0.85;
     }
 
     .msg-bubble {
@@ -674,51 +777,41 @@
       text-align: right;
     }
 
-    .chat-restriction-banner {
-      padding: 10px 16px;
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 13px;
-      font-weight: 600;
-      border-top: 1px solid #fde68a;
-    }
-
     .chat-input-row {
       display: flex;
-      gap: 10px;
-      padding: 12px 16px;
+      gap: 8px;
+      padding: 12px 14px;
       border-top: 1px solid #e2e8f0;
+      align-items: center;
     }
 
     .chat-input-row input {
       margin-bottom: 0;
     }
 
-    .chat-input-row input:disabled {
-      background: #f1f5f9;
-      color: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    .image-btn {
-      display: flex;
+    .media-btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 44px;
+      gap: 4px;
       height: 44px;
+      padding: 0 11px;
       background: #e2e8f0;
+      color: #0f172a;
       border-radius: 11px;
-      font-size: 20px;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
       flex-shrink: 0;
       transition: background 0.2s;
+      white-space: nowrap;
     }
 
-    .image-btn:hover:not(.disabled) {
+    .media-btn:hover:not(.disabled) {
       background: #cbd5e1;
     }
 
-    .image-btn.disabled {
+    .media-btn.disabled {
       opacity: 0.45;
       pointer-events: none;
     }
@@ -825,7 +918,7 @@
       }
 
       .chat-layout {
-        grid-template-columns: 220px 1fr;
+        grid-template-columns: 230px 1fr;
       }
     }
 
@@ -890,12 +983,22 @@
       .chat-sidebar {
         border-right: none;
         border-bottom: 1px solid #e2e8f0;
-        max-height: 170px;
+        max-height: 220px;
+        overflow-y: auto;
       }
 
       .chat-messages {
         min-height: 240px;
         max-height: 340px;
+      }
+
+      .chat-input-row {
+        flex-wrap: wrap;
+      }
+
+      .chat-input-row input {
+        width: 100%;
+        flex: 1 1 100%;
       }
 
       .msg-bubble {
@@ -945,7 +1048,7 @@
   <div id="auth-screen" class="auth-wrapper">
     <div class="auth-card">
       <div class="brand">
-        <div class="brand-icon">📚</div>
+        <div class="brand-icon"><img class="brand-logo-img" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20120%20120%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27bg%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%230b1d48%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%231d4ed8%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2760%27%20r%3D%2756%27%20fill%3D%27url%28%23bg%29%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%275%27%2F%3E%3Cpolygon%20points%3D%2760%2C20%2092%2C33%2060%2C46%2028%2C33%27%20fill%3D%27%23ffffff%27%2F%3E%3Cpath%20d%3D%27M26%2076%20Q43%2068%2060%2076%20Q77%2068%2094%2076%20L94%2088%20Q77%2081%2060%2088%20Q43%2081%2026%2088%20Z%27%20fill%3D%27%23ffffff%27%2F%3E%3Ctext%20x%3D%2760%27%20y%3D%2764%27%20text-anchor%3D%27middle%27%20fill%3D%27%23ffffff%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2714%27%20font-weight%3D%27900%27%3EKo%C3%A7luk%3C%2Ftext%3E%3Ctext%20x%3D%2760%27%20y%3D%27104%27%20text-anchor%3D%27middle%27%20fill%3D%27%237dd3fc%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2712%27%20font-weight%3D%27800%27%3ETakip%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Koçluk Takip Rozeti"></div>
         <h1>Koçluk Takip</h1>
         <p class="brand-subtitle">Günlük hedeflerini takip et, gelişimini gör.</p>
       </div>
@@ -1059,7 +1162,7 @@
     <!-- SOL MENÜ (SIDEBAR) -->
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-icon small">📚</div>
+        <div class="brand-icon small"><img class="brand-logo-img" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20120%20120%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27bg%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%25%27%20stop-color%3D%27%230b1d48%27%2F%3E%3Cstop%20offset%3D%27100%25%27%20stop-color%3D%27%231d4ed8%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%2760%27%20r%3D%2756%27%20fill%3D%27url%28%23bg%29%27%20stroke%3D%27%2338bdf8%27%20stroke-width%3D%275%27%2F%3E%3Cpolygon%20points%3D%2760%2C20%2092%2C33%2060%2C46%2028%2C33%27%20fill%3D%27%23ffffff%27%2F%3E%3Cpath%20d%3D%27M26%2076%20Q43%2068%2060%2076%20Q77%2068%2094%2076%20L94%2088%20Q77%2081%2060%2088%20Q43%2081%2026%2088%20Z%27%20fill%3D%27%23ffffff%27%2F%3E%3Ctext%20x%3D%2760%27%20y%3D%2764%27%20text-anchor%3D%27middle%27%20fill%3D%27%23ffffff%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2714%27%20font-weight%3D%27900%27%3EKo%C3%A7luk%3C%2Ftext%3E%3Ctext%20x%3D%2760%27%20y%3D%27104%27%20text-anchor%3D%27middle%27%20fill%3D%27%237dd3fc%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2712%27%20font-weight%3D%27800%27%3ETakip%3C%2Ftext%3E%3C%2Fsvg%3E" alt="Koçluk Takip Rozeti"></div>
         <span>Koçluk Takip</span>
       </div>
 
@@ -1217,28 +1320,53 @@
         <div id="teachers-grid" class="students-grid"></div>
       </section>
 
-      <!-- BÖLÜM: İLETİŞİM (AYRI MESAJLAŞMA ALANI) -->
+      <!-- BÖLÜM: İLETİŞİM (AYRI MESAJLAŞMA VE GRUP ALANI) -->
       <section id="section-messages" class="app-section" style="display: none;">
         <div class="section-header">
           <div>
             <h2>İletişim</h2>
             <span id="messages-school-badge" class="school-badge"></span>
           </div>
+          <button class="primary-btn auto-w" onclick="toggleGroupCreator()">+ Yeni Grup Oluştur</button>
+        </div>
+
+        <div id="group-creator-card" class="group-creator-card" style="display: none;">
+          <div class="group-creator-header">
+            <div>
+              <strong>Yeni Mesaj Grubu</strong>
+              <p class="hint" id="group-rule-hint"></p>
+            </div>
+            <button type="button" class="secondary-btn" onclick="toggleGroupCreator()">Kapat</button>
+          </div>
+          <div class="group-creator-body">
+            <div class="input-group">
+              <input type="text" id="group-name-input" placeholder="Grup adı yazın (örn. 10. Sınıf Çalışma Grubu)">
+            </div>
+            <div class="hint">Gruptaki üyeler:</div>
+            <div id="group-member-picker" class="member-picker"></div>
+            <button type="button" class="primary-btn auto-w" onclick="createChatGroup()">Grubu Oluştur</button>
+            <p id="group-message" class="message"></p>
+          </div>
         </div>
 
         <div class="chat-layout">
           <div class="chat-sidebar">
+            <div class="chat-sidebar-title">Gruplarım</div>
+            <div id="chat-groups" class="chat-contacts"></div>
             <div class="chat-sidebar-title" id="chat-list-title">Kişiler</div>
-            <div id="chat-contacts" class="chat-contacts"></div>
+            <div id="chat-contacts" class="chat-contacts tall"></div>
           </div>
 
           <div class="chat-window">
-            <div class="chat-header" id="chat-header">Bir kişi seçin</div>
+            <div class="chat-header" id="chat-header">Bir kişi veya grup seçin</div>
             <div id="chat-messages" class="chat-messages"></div>
-            <div id="chat-restriction-banner" class="chat-restriction-banner" style="display: none;"></div>
             <div class="chat-input-row">
-              <label for="chat-image-input" id="chat-image-label" class="image-btn" title="Resim gönder">📷</label>
-              <input type="file" id="chat-image-input" accept="image/*" style="display: none;" onchange="sendImageMessage(event)">
+              <label for="chat-gallery-input" id="chat-gallery-label" class="media-btn" title="Galeriden veya dosyadan resim seç">🖼️ Resim</label>
+              <input type="file" id="chat-gallery-input" accept="image/*" style="display: none;" onchange="sendImageMessage(event)">
+
+              <label for="chat-camera-input" id="chat-camera-label" class="media-btn" title="Kamera ile fotoğraf çek">📸 Çek</label>
+              <input type="file" id="chat-camera-input" accept="image/*" capture="environment" style="display: none;" onchange="sendImageMessage(event)">
+
               <input type="text" id="chat-input" placeholder="Mesajınızı yazın..." onkeypress="if(event.key==='Enter') sendMessage()">
               <button id="chat-send-btn" class="primary-btn auto-w" onclick="sendMessage()">Gönder</button>
             </div>
@@ -1258,7 +1386,7 @@
             <img id="settings-avatar-preview" class="avatar large" src="" alt="Profil">
             <div>
               <input type="file" id="avatar-upload" accept="image/*" onchange="updateAvatar(event)">
-              <p class="hint">Bilgisayarınızdan bir fotoğraf seçin (JPG, PNG).</p>
+              <p class="hint">Bilgisayarınızdan veya telefonunuzdan bir fotoğraf seçin (JPG, PNG).</p>
             </div>
           </div>
           <p id="avatar-message" class="message"></p>
@@ -1331,7 +1459,7 @@
     let currentUser = null;
     let selectedGradeFilter = 'all';
     let selectedBranchFilter = 'all';
-    let activeChatEmail = null;
+    let activeChatTarget = null;
 
     const RAW_STUDENT_KEY = 'Koc.Ogrenci';
     const RAW_TEACHER_KEY = 'Koc.Ogretmen';
@@ -1436,6 +1564,14 @@
       localStorage.setItem('kocluk_messages', JSON.stringify(messages));
     }
 
+    function getGroups() {
+      return JSON.parse(localStorage.getItem('kocluk_groups')) || [];
+    }
+
+    function saveGroups(groups) {
+      localStorage.setItem('kocluk_groups', JSON.stringify(groups));
+    }
+
     function isSameSchool(userA, userB) {
       if (!userA || !userB) return false;
       const cityA = (userA.city || '').trim().toLowerCase();
@@ -1444,13 +1580,6 @@
       const schoolB = (userB.school || '').trim().toLowerCase();
       if (!schoolA && !schoolB) return true;
       return cityA === cityB && schoolA === schoolB;
-    }
-
-    function isSameGradeStudent(sender, recipient) {
-      if (!sender || !recipient) return false;
-      if (sender.role !== 'student' || recipient.role !== 'student') return false;
-      if (!sender.grade || !recipient.grade) return false;
-      return String(sender.grade).trim() === String(recipient.grade).trim();
     }
 
     function showMessage(id, text, type) {
@@ -1654,6 +1783,7 @@
       document.getElementById('app-screen').style.display = 'flex';
       document.getElementById('auth-password').value = '';
       document.getElementById('auth-password-confirm').value = '';
+      document.getElementById('group-creator-card').style.display = 'none';
 
       updateSidebarUser();
 
@@ -1662,7 +1792,7 @@
       document.getElementById('teacher-home').style.display = isTeacher ? 'block' : 'none';
       document.getElementById('student-home').style.display = isTeacher ? 'none' : 'block';
 
-      activeChatEmail = null;
+      activeChatTarget = null;
       switchSection('home');
     }
 
@@ -1705,7 +1835,7 @@
       } else if (section === 'teachers') {
         renderTeachersList();
       } else if (section === 'messages') {
-        renderChatContacts();
+        renderChatSidebar();
         renderChatMessages();
       }
     }
@@ -1843,7 +1973,6 @@
         const total = sRecords.reduce((sum, r) => sum + (r.total || 0), 0);
         const correct = sRecords.reduce((sum, r) => sum + (r.correct || 0), 0);
         const isSelf = !isTeacher && s.email === currentUser.email;
-        const sameGrade = !isTeacher && !isSelf && isSameGradeStudent(currentUser, s);
 
         let cardAction = '';
         let cardTitle = '';
@@ -1853,17 +1982,13 @@
         } else if (isSelf) {
           cardTitle = 'Bu sizin profiliniz';
         } else {
-          cardAction = `onclick="startChatWith('${s.email}')"`;
-          cardTitle = sameGrade
-            ? 'Aynı sınıf düzeyindeki öğrenciye mesaj gönderilemez (detayı iletişim ekranında görün)'
-            : 'Mesajlaşma ekranında bu öğrenciyi aç';
+          cardAction = `onclick="startChatWithUser('${s.email}')"`;
+          cardTitle = 'Mesaj ve fotoğraf göndermek için tıklayın';
         }
 
         const extraInfo = isTeacher
           ? `<div class="student-card-stats">Toplam: ${total} soru (${correct} D)</div>`
-          : sameGrade
-            ? `<span class="same-grade-note">Aynı sınıf (mesaj kapalı)</span>`
-            : '';
+          : '';
 
         const deleteBtn = isTeacher
           ? `<button class="card-delete-btn" title="Öğrenci kaydını sil" onclick="event.stopPropagation(); deleteStudent('${s.email}')">🗑️</button>`
@@ -1897,7 +2022,15 @@
       saveRecords(getRecords().filter(r => r.studentEmail !== email));
       saveMessages(getMessages().filter(m => m.from !== email && m.to !== email));
 
-      if (activeChatEmail === email) activeChatEmail = null;
+      const updatedGroups = getGroups().map(g => ({
+        ...g,
+        members: (g.members || []).filter(m => m !== email)
+      }));
+      saveGroups(updatedGroups);
+
+      if (activeChatTarget && activeChatTarget.type === 'user' && activeChatTarget.id === email) {
+        activeChatTarget = null;
+      }
 
       closeStudentModal();
       renderStudentsList();
@@ -1972,7 +2105,7 @@
       grid.innerHTML = teachers.map(t => {
         const isMe = t.email === currentUser.email && currentUser.role === 'teacher';
         return `
-          <div class="student-card" onclick="${isMe ? '' : `startChatWith('${t.email}')`}" title="${isMe ? 'Bu sizin profiliniz' : 'Mesajlaşma ekranına git'}">
+          <div class="student-card" onclick="${isMe ? '' : `startChatWithUser('${t.email}')`}" title="${isMe ? 'Bu sizin profiliniz' : 'Mesaj ve fotoğraf göndermek için tıklayın'}">
             <div class="student-card-info">
               <img class="avatar" src="${t.avatar || DEFAULT_AVATAR}" alt="${t.name}">
               <div>
@@ -1985,12 +2118,126 @@
       }).join('');
     }
 
-    function startChatWith(email) {
-      activeChatEmail = email;
+    function startChatWithUser(email) {
+      activeChatTarget = { type: 'user', id: email };
       switchSection('messages');
     }
 
-    function renderChatContacts() {
+    function toggleGroupCreator() {
+      const card = document.getElementById('group-creator-card');
+      const willOpen = card.style.display === 'none';
+      card.style.display = willOpen ? 'block' : 'none';
+      showMessage('group-message', '', '');
+      if (willOpen) {
+        renderGroupMemberPicker();
+      }
+    }
+
+    function renderGroupMemberPicker() {
+      const hint = document.getElementById('group-rule-hint');
+      const picker = document.getElementById('group-member-picker');
+      const allUsers = getUsers();
+
+      const candidates = allUsers.filter(u => {
+        if (u.email === currentUser.email && u.role === currentUser.role) return false;
+        if (!isSameSchool(u, currentUser)) return false;
+        if (currentUser.role === 'student') {
+          return u.role === 'student';
+        }
+        return u.role === 'student';
+      });
+
+      hint.textContent = currentUser.role === 'student'
+        ? 'Öğrenciler yalnızca diğer öğrencilerle grup kurabilir; gruba öğretmen eklenemez.'
+        : 'Öğretmen olarak okuldaki öğrencilerle grup oluşturabilirsiniz.';
+
+      if (candidates.length === 0) {
+        picker.innerHTML = '<div class="hint">Gruba eklenecek uygun kişi bulunamadı.</div>';
+        return;
+      }
+
+      picker.innerHTML = candidates.map(c => `
+        <label class="member-option">
+          <input type="checkbox" class="group-member-checkbox" value="${c.email}">
+          <span>${c.name} (${c.role === 'student' ? `${c.grade}. Sınıf` : c.branch})</span>
+        </label>
+      `).join('');
+    }
+
+    function createChatGroup() {
+      const nameInput = document.getElementById('group-name-input');
+      const groupName = nameInput.value.trim();
+      const allUsers = getUsers();
+
+      const selectedEmails = Array.from(document.querySelectorAll('.group-member-checkbox:checked'))
+        .map(cb => cb.value)
+        .filter(email => {
+          const target = allUsers.find(u => u.email === email);
+          if (!target || !isSameSchool(target, currentUser)) return false;
+          if (currentUser.role === 'student' && target.role !== 'student') return false;
+          return true;
+        });
+
+      if (!groupName) {
+        showMessage('group-message', 'Lütfen bir grup adı girin.', 'error');
+        return;
+      }
+      if (selectedEmails.length === 0) {
+        showMessage('group-message', 'Gruba en az bir kişi seçin.', 'error');
+        return;
+      }
+
+      const members = Array.from(new Set([currentUser.email, ...selectedEmails]));
+      const newGroup = {
+        id: 'grp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name: groupName,
+        creatorEmail: currentUser.email,
+        creatorRole: currentUser.role,
+        city: currentUser.city || '',
+        school: currentUser.school || '',
+        members
+      };
+
+      const groups = getGroups();
+      groups.unshift(newGroup);
+      saveGroups(groups);
+
+      nameInput.value = '';
+      showMessage('group-message', `"${groupName}" grubu oluşturuldu!`, 'success');
+      activeChatTarget = { type: 'group', id: newGroup.id };
+      renderChatSidebar();
+      renderChatMessages();
+    }
+
+    function getUserGroups() {
+      return getGroups().filter(g => {
+        if (!isSameSchool({ city: g.city, school: g.school }, currentUser)) return false;
+        const members = g.members || [];
+        return members.includes(currentUser.email);
+      });
+    }
+
+    function renderChatSidebar() {
+      const groups = getUserGroups();
+      const groupsEl = document.getElementById('chat-groups');
+
+      if (groups.length === 0) {
+        groupsEl.innerHTML = '<div style="padding:12px 14px;font-size:12px;color:#64748b;">Henüz grup yok.</div>';
+      } else {
+        groupsEl.innerHTML = groups.map(g => {
+          const isActive = activeChatTarget && activeChatTarget.type === 'group' && activeChatTarget.id === g.id;
+          return `
+            <div class="chat-contact ${isActive ? 'active' : ''}" onclick="selectChatTarget('group', '${g.id}')">
+              <div class="group-badge-icon">#</div>
+              <div>
+                <div style="font-weight:700;font-size:13px;">${g.name}</div>
+                <div style="font-size:11px;color:#64748b;">${(g.members || []).length} üye</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       const allUsers = getUsers();
       const contacts = allUsers.filter(u => {
         if (u.email === currentUser.email && u.role === currentUser.role) return false;
@@ -1998,98 +2245,120 @@
         return true;
       });
 
-      document.getElementById('chat-list-title').textContent =
-        currentUser.role === 'teacher' ? 'Okuldaki Kişiler' : 'Öğretmenler ve Öğrenciler';
-
+      document.getElementById('chat-list-title').textContent = 'Kişiler';
       const list = document.getElementById('chat-contacts');
+
       if (contacts.length === 0) {
         list.innerHTML = '<div style="padding:14px;font-size:13px;color:#64748b;">Okulunuzda henüz kayıtlı kişi yok.</div>';
-        return;
-      }
-
-      if (!activeChatEmail || !contacts.some(c => c.email === activeChatEmail)) {
-        activeChatEmail = contacts[0].email;
-      }
-
-      list.innerHTML = contacts.map(c => {
-        const blockedByGrade = isSameGradeStudent(currentUser, c);
-        const subText = c.role === 'student'
-          ? `${c.grade}. Sınıf • No: ${c.schoolNo}${blockedByGrade ? ' • Mesaj kapalı' : ''}`
-          : `Öğretmen • ${c.branch || 'Genel'}`;
-
-        return `
-          <div class="chat-contact ${c.email === activeChatEmail ? 'active' : ''}" onclick="selectChat('${c.email}')">
-            <img class="avatar" src="${c.avatar || DEFAULT_AVATAR}" alt="${c.name}" style="width:36px;height:36px;">
-            <div>
-              <div style="font-weight:600;font-size:14px;">${c.name}</div>
-              <div style="font-size:11px;color:${blockedByGrade ? '#b45309' : '#64748b'};">${subText}</div>
+      } else {
+        list.innerHTML = contacts.map(c => {
+          const isActive = activeChatTarget && activeChatTarget.type === 'user' && activeChatTarget.id === c.email;
+          return `
+            <div class="chat-contact ${isActive ? 'active' : ''}" onclick="selectChatTarget('user', '${c.email}')">
+              <img class="avatar" src="${c.avatar || DEFAULT_AVATAR}" alt="${c.name}" style="width:36px;height:36px;">
+              <div>
+                <div style="font-weight:600;font-size:14px;">${c.name}</div>
+                <div style="font-size:11px;color:#64748b;">
+                  ${c.role === 'student' ? `${c.grade}. Sınıf • No: ${c.schoolNo}` : `Öğretmen • ${c.branch || 'Genel'}`}
+                </div>
+              </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
+
+      if (!activeChatTarget) {
+        if (groups.length > 0) {
+          activeChatTarget = { type: 'group', id: groups[0].id };
+        } else if (contacts.length > 0) {
+          activeChatTarget = { type: 'user', id: contacts[0].email };
+        }
+      }
     }
 
-    function selectChat(email) {
-      activeChatEmail = email;
-      renderChatContacts();
+    function selectChatTarget(type, id) {
+      activeChatTarget = { type, id };
+      renderChatSidebar();
       renderChatMessages();
     }
 
-    function updateChatComposerState(otherUser) {
-      const banner = document.getElementById('chat-restriction-banner');
-      const input = document.getElementById('chat-input');
-      const sendBtn = document.getElementById('chat-send-btn');
-      const imgLabel = document.getElementById('chat-image-label');
-      const imgInput = document.getElementById('chat-image-input');
-
-      if (!otherUser) {
-        banner.style.display = 'none';
-        input.disabled = true;
-        sendBtn.disabled = true;
-        imgInput.disabled = true;
-        imgLabel.classList.add('disabled');
-        return;
-      }
-
-      if (isSameGradeStudent(currentUser, otherUser)) {
-        banner.textContent = `Aynı sınıf düzeyindeki (${otherUser.grade}. Sınıf) öğrencilere mesaj gönderilemez.`;
-        banner.style.display = 'block';
-        input.disabled = true;
-        sendBtn.disabled = true;
-        imgInput.disabled = true;
-        imgLabel.classList.add('disabled');
-        input.placeholder = 'Aynı sınıftaki öğrenciye mesaj kapalı';
-      } else {
-        banner.style.display = 'none';
-        input.disabled = false;
-        sendBtn.disabled = false;
-        imgInput.disabled = false;
-        imgLabel.classList.remove('disabled');
-        input.placeholder = 'Mesajınızı yazın...';
-      }
+    function setChatComposerEnabled(enabled) {
+      document.getElementById('chat-input').disabled = !enabled;
+      document.getElementById('chat-send-btn').disabled = !enabled;
+      document.getElementById('chat-gallery-input').disabled = !enabled;
+      document.getElementById('chat-camera-input').disabled = !enabled;
+      document.getElementById('chat-gallery-label').classList.toggle('disabled', !enabled);
+      document.getElementById('chat-camera-label').classList.toggle('disabled', !enabled);
     }
 
     function renderChatMessages() {
       const header = document.getElementById('chat-header');
       const box = document.getElementById('chat-messages');
 
-      if (!activeChatEmail) {
-        header.textContent = 'Bir kişi seçin';
+      if (!activeChatTarget) {
+        header.textContent = 'Bir kişi veya grup seçin';
         box.innerHTML = '';
-        updateChatComposerState(null);
+        setChatComposerEnabled(false);
         return;
       }
 
-      const other = getUsers().find(u => u.email === activeChatEmail);
+      setChatComposerEnabled(true);
+      const allUsers = getUsers();
+      const allMessages = getMessages();
+
+      if (activeChatTarget.type === 'group') {
+        const group = getGroups().find(g => g.id === activeChatTarget.id);
+        if (!group) {
+          header.textContent = 'Grup bulunamadı';
+          box.innerHTML = '';
+          setChatComposerEnabled(false);
+          return;
+        }
+
+        const memberNames = (group.members || [])
+          .map(email => {
+            const u = allUsers.find(user => user.email === email);
+            return u ? u.name : email;
+          })
+          .join(', ');
+
+        header.innerHTML = `
+          <div>${group.name}</div>
+          <div class="chat-submeta">Üyeler: ${memberNames}</div>
+        `;
+
+        const msgs = allMessages.filter(m => m.groupId === group.id);
+        if (msgs.length === 0) {
+          box.innerHTML = '<div style="color:#64748b;font-size:13px;text-align:center;margin-top:20px;">Bu grupta henüz mesaj yok.</div>';
+          return;
+        }
+
+        box.innerHTML = msgs.map(m => {
+          const isMine = m.from === currentUser.email;
+          const sender = allUsers.find(u => u.email === m.from);
+          const senderLabel = isMine ? 'Siz' : (sender ? sender.name : m.from);
+          return `
+            <div class="msg-bubble ${isMine ? 'mine' : 'theirs'}">
+              <div class="msg-sender">${senderLabel}</div>
+              ${m.image ? `<img src="${m.image}" class="msg-image" onclick="window.open('${m.image}', '_blank')" alt="Gönderilen resim">` : ''}
+              ${m.text ? `<div>${m.text}</div>` : ''}
+              <div class="msg-time">${m.time}</div>
+            </div>
+          `;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+        return;
+      }
+
+      const other = allUsers.find(u => u.email === activeChatTarget.id);
       header.textContent = other
         ? `${other.name} (${other.role === 'student' ? `${other.grade}. Sınıf` : other.branch || 'Öğretmen'})`
-        : activeChatEmail;
+        : activeChatTarget.id;
 
-      updateChatComposerState(other);
-
-      const msgs = getMessages().filter(m =>
-        (m.from === currentUser.email && m.to === activeChatEmail) ||
-        (m.from === activeChatEmail && m.to === currentUser.email)
+      const msgs = allMessages.filter(m =>
+        !m.groupId &&
+        ((m.from === currentUser.email && m.to === activeChatTarget.id) ||
+         (m.from === activeChatTarget.id && m.to === currentUser.email))
       );
 
       if (msgs.length === 0) {
@@ -2110,22 +2379,19 @@
     function sendMessage() {
       const input = document.getElementById('chat-input');
       const text = input.value.trim();
-      if (!text || !activeChatEmail) return;
-
-      const other = getUsers().find(u => u.email === activeChatEmail);
-      if (isSameGradeStudent(currentUser, other)) {
-        updateChatComposerState(other);
-        return;
-      }
+      if (!text || !activeChatTarget) return;
 
       const messages = getMessages();
-      messages.push({
+      const entry = {
         from: currentUser.email,
-        to: activeChatEmail,
+        to: activeChatTarget.type === 'user' ? activeChatTarget.id : '',
+        groupId: activeChatTarget.type === 'group' ? activeChatTarget.id : '',
         text,
         image: '',
         time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
-      });
+      };
+
+      messages.push(entry);
       saveMessages(messages);
       input.value = '';
       renderChatMessages();
@@ -2133,21 +2399,18 @@
 
     function sendImageMessage(event) {
       const file = event.target.files[0];
-      if (!file || !activeChatEmail) return;
+      if (!file || !activeChatTarget) return;
 
-      const other = getUsers().find(u => u.email === activeChatEmail);
-      if (isSameGradeStudent(currentUser, other)) {
-        updateChatComposerState(other);
-        event.target.value = '';
-        return;
-      }
+      const targetType = activeChatTarget.type;
+      const targetId = activeChatTarget.id;
 
       const reader = new FileReader();
       reader.onload = function(e) {
         const messages = getMessages();
         messages.push({
           from: currentUser.email,
-          to: activeChatEmail,
+          to: targetType === 'user' ? targetId : '',
+          groupId: targetType === 'group' ? targetId : '',
           text: '',
           image: e.target.result,
           time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
@@ -2224,10 +2487,14 @@
         saveRecords(getRecords().filter(r => r.studentEmail !== targetEmail));
       }
       saveMessages(getMessages().filter(m => m.from !== targetEmail && m.to !== targetEmail));
+      saveGroups(getGroups().map(g => ({
+        ...g,
+        members: (g.members || []).filter(m => m !== targetEmail)
+      })));
       localStorage.removeItem('kocluk_session');
 
       currentUser = null;
-      activeChatEmail = null;
+      activeChatTarget = null;
       document.getElementById('app-screen').style.display = 'none';
       document.getElementById('auth-screen').style.display = 'flex';
       showMessage('auth-message', 'Hesabınız silindi.', 'success');
@@ -2235,7 +2502,7 @@
 
     function logout() {
       currentUser = null;
-      activeChatEmail = null;
+      activeChatTarget = null;
       localStorage.removeItem('kocluk_session');
       document.getElementById('app-screen').style.display = 'none';
       document.getElementById('auth-screen').style.display = 'flex';

@@ -1,0 +1,2249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koçluk Takip Sistemi</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #06b6d4 100%);
+      color: #1e293b;
+    }
+
+    /* --- GİRİŞ EKRANI --- */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      padding: 36px 32px;
+      border-radius: 22px;
+      box-shadow: 0 25px 60px rgba(2, 6, 23, 0.35);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .brand-icon.small {
+      width: 38px;
+      height: 38px;
+      margin: 0;
+      font-size: 18px;
+      border-radius: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 26px;
+      color: #0f172a;
+    }
+
+    .brand-subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .role-tabs {
+      display: flex;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 12px;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    #form-title {
+      font-size: 18px;
+      margin: 0 0 14px;
+      text-align: center;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .input-group input,
+    .input-group select,
+    .form-row select,
+    .form-row input,
+    .search-input,
+    .chat-input-row input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      font-size: 14px;
+      background: #f8fafc;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .input-group input,
+    .input-group select {
+      margin-bottom: 0;
+    }
+
+    .form-row select,
+    .form-row input,
+    .search-input,
+    .chat-input-row input {
+      margin-bottom: 12px;
+    }
+
+    .input-group input:focus,
+    .input-group select:focus,
+    .search-input:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+
+    .password-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-field input {
+      padding-right: 78px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 8px;
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-pass-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #475569;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .remember-me input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 18px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      opacity: 0.94;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .auto-w {
+      width: auto;
+      white-space: nowrap;
+    }
+
+    .toggle-text {
+      text-align: center;
+      font-size: 14px;
+      color: #64748b;
+      margin: 16px 0 0;
+    }
+
+    .toggle-text a {
+      color: #2563eb;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .message {
+      font-size: 13px;
+      margin: 8px 0 0;
+      font-weight: 600;
+    }
+
+    .error { color: #dc2626; }
+    .success { color: #16a34a; }
+
+    /* --- ANA UYGULAMA DÜZENİ --- */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+      background: #f1f5f9;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+    }
+
+    .sidebar-user-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .sidebar-user-role,
+    .sidebar-user-school {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #e2e8f0;
+      border: 2px solid #38bdf8;
+      flex-shrink: 0;
+    }
+
+    .avatar.large {
+      width: 68px;
+      height: 68px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-item.active {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: #ef4444;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 28px;
+      overflow-x: auto;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 24px;
+      color: #0f172a;
+    }
+
+    .school-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 99px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .search-input {
+      max-width: 300px;
+      margin-bottom: 0;
+      background: #ffffff;
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .danger-card {
+      border: 1.5px solid #fecaca;
+      background: #fffafa;
+    }
+
+    .danger-text {
+      color: #991b1b;
+      margin-bottom: 14px;
+    }
+
+    .danger-action-btn {
+      padding: 11px 18px;
+      font-size: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 4px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .form-row input,
+    .form-row select {
+      flex: 1;
+      min-width: 120px;
+      margin-bottom: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      min-width: 520px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* --- ÖĞRENCİ / ÖĞRETMEN KARTLARI & FİLTRE --- */
+    .grade-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #475569;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .students-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .student-card {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .student-card:hover {
+      transform: translateY(-3px);
+      border-color: #2563eb;
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.14);
+    }
+
+    .student-card-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .student-card-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f172a;
+    }
+
+    .student-card-meta {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .student-card-stats {
+      font-size: 12px;
+      color: #2563eb;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .same-grade-note {
+      font-size: 11px;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .branch-badge {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .card-delete-btn {
+      border: none;
+      background: #fee2e2;
+      color: #dc2626;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .card-delete-btn:hover {
+      background: #fecaca;
+    }
+
+    /* --- İLETİŞİM / AYRI MESAJLAŞMA ALANI --- */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      height: 540px;
+    }
+
+    .chat-sidebar {
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-sidebar-title {
+      padding: 14px 16px;
+      font-weight: 700;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .chat-contacts {
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .chat-contact {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .chat-contact:hover,
+    .chat-contact.active {
+      background: #eff6ff;
+    }
+
+    .chat-window {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .chat-header {
+      padding: 14px 18px;
+      font-weight: 700;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg-bubble {
+      max-width: 72%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      word-wrap: break-word;
+    }
+
+    .msg-bubble.mine {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .msg-bubble.theirs {
+      align-self: flex-start;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .msg-image {
+      max-width: 240px;
+      max-height: 240px;
+      border-radius: 10px;
+      display: block;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .msg-time {
+      font-size: 10px;
+      opacity: 0.75;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .chat-restriction-banner {
+      padding: 10px 16px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 600;
+      border-top: 1px solid #fde68a;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .chat-input-row input {
+      margin-bottom: 0;
+    }
+
+    .chat-input-row input:disabled {
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .image-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background: #e2e8f0;
+      border-radius: 11px;
+      font-size: 20px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .image-btn:hover:not(.disabled) {
+      background: #cbd5e1;
+    }
+
+    .image-btn.disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* --- AYARLAR --- */
+    .settings-avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #64748b;
+      margin: 6px 0 0;
+    }
+
+    .settings-form {
+      max-width: 360px;
+    }
+
+    /* --- MODAL --- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(2, 6, 23, 0.35);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .modal-user {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .modal-user h3 {
+      margin: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .delete-student-btn {
+      border: none;
+      background: #ef4444;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .delete-student-btn:hover {
+      background: #dc2626;
+    }
+
+    .close-btn {
+      border: none;
+      background: #f1f5f9;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* --- TABLET (601px - 1024px) --- */
+    @media (max-width: 1024px) {
+      .sidebar {
+        width: 220px;
+      }
+
+      .main-content {
+        padding: 20px;
+      }
+
+      .chat-layout {
+        grid-template-columns: 220px 1fr;
+      }
+    }
+
+    /* --- TELEFON / KÜÇÜK EKRAN (600px ve altı) --- */
+    @media (max-width: 600px) {
+      .auth-card {
+        padding: 26px 20px;
+        border-radius: 18px;
+      }
+
+      .app-layout {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 14px;
+        gap: 12px;
+      }
+
+      .nav-menu {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+        padding: 9px 12px;
+        font-size: 13px;
+      }
+
+      .sidebar-logout {
+        width: auto;
+        align-self: flex-start;
+        padding: 8px 14px;
+        font-size: 13px;
+      }
+
+      .main-content {
+        padding: 16px;
+      }
+
+      .search-input {
+        max-width: 100%;
+      }
+
+      .form-row {
+        flex-direction: column;
+      }
+
+      .form-row .auto-w {
+        width: 100%;
+      }
+
+      .chat-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .chat-sidebar {
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+        max-height: 170px;
+      }
+
+      .chat-messages {
+        min-height: 240px;
+        max-height: 340px;
+      }
+
+      .msg-bubble {
+        max-width: 86%;
+      }
+    }
+
+    /* --- TELEVİZYON / BÜYÜK EKRAN (1600px ve üzeri) --- */
+    @media (min-width: 1600px) {
+      body {
+        font-size: 17px;
+      }
+
+      .sidebar {
+        width: 310px;
+        padding: 28px 22px;
+      }
+
+      .nav-item {
+        font-size: 16px;
+        padding: 14px 18px;
+      }
+
+      .main-content {
+        padding: 36px 44px;
+        max-width: 1900px;
+      }
+
+      .section-header h2 {
+        font-size: 30px;
+      }
+
+      .stat-value {
+        font-size: 30px;
+      }
+
+      th, td {
+        font-size: 16px;
+        padding: 14px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GİRİŞ VE KAYIT EKRANI -->
+  <div id="auth-screen" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-icon">📚</div>
+        <h1>Koçluk Takip</h1>
+        <p class="brand-subtitle">Günlük hedeflerini takip et, gelişimini gör.</p>
+      </div>
+
+      <div class="role-tabs">
+        <button id="tab-student" class="tab-btn active" onclick="selectRole('student')">🎓 Öğrenci</button>
+        <button id="tab-teacher" class="tab-btn" onclick="selectRole('teacher')">👨‍🏫 Öğretmen</button>
+      </div>
+
+      <div class="auth-box">
+        <h2 id="form-title">Öğrenci Girişi</h2>
+
+        <div id="register-fields" style="display: none;">
+          <div class="input-group">
+            <input type="text" id="auth-name" placeholder="Ad Soyad (Kullanıcı Adı)">
+          </div>
+
+          <div class="input-group">
+            <select id="auth-city" onchange="populateSchools()">
+              <option value="">İl Seçin</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <select id="auth-school" onchange="toggleCustomSchoolInput()">
+              <option value="">Önce İl Seçin</option>
+            </select>
+          </div>
+
+          <div class="input-group" id="custom-school-group" style="display: none;">
+            <input type="text" id="auth-custom-school" placeholder="Okul Adını Yazın">
+          </div>
+
+          <div id="student-extra-fields">
+            <div class="input-group">
+              <select id="auth-grade">
+                <option value="">Sınıf Seçin</option>
+                <option value="9">9. Sınıf</option>
+                <option value="10">10. Sınıf</option>
+                <option value="11">11. Sınıf</option>
+                <option value="12">12. Sınıf</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <input type="text" id="auth-school-no" placeholder="Okul Numarası">
+            </div>
+            <div class="input-group">
+              <input type="text" id="auth-student-code" placeholder="Öğrenci Kayıt Şifresi (İlk Kayıt)" autocomplete="off">
+            </div>
+          </div>
+
+          <div id="teacher-extra-fields" style="display: none;">
+            <div class="input-group">
+              <select id="auth-branch">
+                <option value="">Branş Seçin</option>
+                <option value="Matematik">Matematik</option>
+                <option value="Türkçe">Türkçe</option>
+                <option value="Edebiyat">Edebiyat</option>
+                <option value="Fizik">Fizik</option>
+                <option value="Kimya">Kimya</option>
+                <option value="Biyoloji">Biyoloji</option>
+                <option value="Tarih">Tarih</option>
+                <option value="Coğrafya">Coğrafya</option>
+                <option value="İngilizce">İngilizce</option>
+                <option value="Rehberlik">Rehberlik</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <input type="text" id="auth-teacher-code" placeholder="Öğretmen Kayıt Şifresi" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <input type="text" id="auth-email" placeholder="E-posta veya Ad Soyad" required>
+        </div>
+
+        <div class="input-group">
+          <div class="password-field">
+            <input type="password" id="auth-password" placeholder="Şifre giriniz" required>
+            <button type="button" class="toggle-pass-btn" id="toggle-auth-pass" onclick="togglePasswordVisibility('auth-password', 'toggle-auth-pass')">Göster</button>
+          </div>
+        </div>
+
+        <div class="input-group" id="register-confirm-group" style="display: none;">
+          <div class="password-field">
+            <input type="password" id="auth-password-confirm" placeholder="Şifreyi tekrar giriniz">
+            <button type="button" class="toggle-pass-btn" id="toggle-auth-pass-confirm" onclick="togglePasswordVisibility('auth-password-confirm', 'toggle-auth-pass-confirm')">Göster</button>
+          </div>
+        </div>
+
+        <label class="remember-me">
+          <input type="checkbox" id="remember-me">
+          <span>Oturumu açık tut</span>
+        </label>
+
+        <button id="auth-submit-btn" class="primary-btn" onclick="handleAuth()">Giriş Yap</button>
+        <p id="auth-message" class="message"></p>
+
+        <p class="toggle-text">
+          <span id="toggle-prompt">Hesabınız yok mu?</span>
+          <a href="#" id="toggle-link" onclick="toggleMode(event)">Kayıt Ol</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA (SOL MENÜ + İÇERİK) -->
+  <div id="app-screen" class="app-layout" style="display: none;">
+    <!-- SOL MENÜ (SIDEBAR) -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon small">📚</div>
+        <span>Koçluk Takip</span>
+      </div>
+
+      <div class="sidebar-user">
+        <img id="sidebar-avatar" class="avatar" src="" alt="Profil">
+        <div>
+          <div id="sidebar-name" class="sidebar-user-name">Kullanıcı</div>
+          <div id="sidebar-role" class="sidebar-user-role">Rol</div>
+          <div id="sidebar-school" class="sidebar-user-school">Okul</div>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-section="home" onclick="switchSection('home')">🏠 Ana Ekran</button>
+        <button class="nav-item" id="nav-students" data-section="students" onclick="switchSection('students')">👥 Öğrenciler</button>
+        <button class="nav-item" data-section="teachers" onclick="switchSection('teachers')">👨‍🏫 Öğretmenler</button>
+        <button class="nav-item" data-section="messages" onclick="switchSection('messages')">💬 İletişim</button>
+        <button class="nav-item" data-section="settings" onclick="switchSection('settings')">⚙️ Ayarlar</button>
+      </nav>
+
+      <button class="logout-btn sidebar-logout" onclick="logout()">🚪 Çıkış Yap</button>
+    </aside>
+
+    <!-- SAĞ İÇERİK ALANI -->
+    <main class="main-content">
+
+      <!-- BÖLÜM: ANA EKRAN -->
+      <section id="section-home" class="app-section">
+        <!-- Öğretmen Ana Ekranı -->
+        <div id="teacher-home" style="display: none;">
+          <div class="section-header">
+            <div>
+              <h2>Ana Ekran</h2>
+              <span id="teacher-school-badge" class="school-badge"></span>
+            </div>
+            <input type="text" id="home-search" class="search-input" placeholder="🔍 Öğrenci adı, numara veya ders ara..." oninput="renderTeacherHome()">
+          </div>
+
+          <div class="stats-grid" id="teacher-stats"></div>
+
+          <div class="card">
+            <h3>Okulunuzdaki Son Girilen Soru Kayıtları</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Öğrenci</th>
+                  <th>Sınıf / No</th>
+                  <th>Ders</th>
+                  <th>Tarih</th>
+                  <th>Çözülen</th>
+                  <th>Doğru</th>
+                  <th>Yanlış</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-home-records"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Öğrenci Ana Ekranı -->
+        <div id="student-home" style="display: none;">
+          <div class="section-header">
+            <div>
+              <h2>Ana Ekran</h2>
+              <span id="student-school-badge" class="school-badge"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Günlük Soru Kaydı Ekle</h3>
+            <div class="form-row">
+              <select id="q-subject">
+                <option value="Matematik">Matematik</option>
+                <option value="Türkçe">Türkçe</option>
+                <option value="Edebiyat">Edebiyat</option>
+                <option value="Fizik">Fizik</option>
+                <option value="Kimya">Kimya</option>
+                <option value="Biyoloji">Biyoloji</option>
+                <option value="Tarih">Tarih</option>
+                <option value="Coğrafya">Coğrafya</option>
+                <option value="İngilizce">İngilizce</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+              <input type="number" id="q-total" placeholder="Çözülen Soru" min="0">
+              <input type="number" id="q-correct" placeholder="Doğru" min="0">
+              <input type="number" id="q-wrong" placeholder="Yanlış" min="0">
+              <button class="primary-btn auto-w" onclick="addRecord()">Kaydet</button>
+            </div>
+            <p id="record-message" class="message"></p>
+          </div>
+
+          <div class="card">
+            <h3>Benim Kayıtlarım</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Tarih</th>
+                  <th>Ders</th>
+                  <th>Çözülen</th>
+                  <th>Doğru</th>
+                  <th>Yanlış</th>
+                </tr>
+              </thead>
+              <tbody id="student-records-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- BÖLÜM: ÖĞRENCİLER -->
+      <section id="section-students" class="app-section" style="display: none;">
+        <div class="section-header">
+          <div>
+            <h2>Öğrenciler</h2>
+            <span id="students-school-badge" class="school-badge"></span>
+          </div>
+          <input type="text" id="student-search" class="search-input" placeholder="🔍 Ad, soyad veya okul no ara..." oninput="renderStudentsList()">
+        </div>
+
+        <div class="grade-filters">
+          <button class="filter-btn active" onclick="filterByGrade('all', this)">Tümü</button>
+          <button class="filter-btn" onclick="filterByGrade('9', this)">9. Sınıf</button>
+          <button class="filter-btn" onclick="filterByGrade('10', this)">10. Sınıf</button>
+          <button class="filter-btn" onclick="filterByGrade('11', this)">11. Sınıf</button>
+          <button class="filter-btn" onclick="filterByGrade('12', this)">12. Sınıf</button>
+        </div>
+
+        <div id="students-grid" class="students-grid"></div>
+      </section>
+
+      <!-- BÖLÜM: ÖĞRETMENLER -->
+      <section id="section-teachers" class="app-section" style="display: none;">
+        <div class="section-header">
+          <div>
+            <h2>Öğretmenler</h2>
+            <span id="teachers-school-badge" class="school-badge"></span>
+          </div>
+          <input type="text" id="teacher-search" class="search-input" placeholder="🔍 Öğretmen adı veya branş ara..." oninput="renderTeachersList()">
+        </div>
+
+        <div class="grade-filters" id="branch-filters">
+          <button class="filter-btn active" onclick="filterByBranch('all', this)">Tümü</button>
+          <button class="filter-btn" onclick="filterByBranch('Matematik', this)">Matematik</button>
+          <button class="filter-btn" onclick="filterByBranch('Türkçe', this)">Türkçe</button>
+          <button class="filter-btn" onclick="filterByBranch('Edebiyat', this)">Edebiyat</button>
+          <button class="filter-btn" onclick="filterByBranch('Fizik', this)">Fizik</button>
+          <button class="filter-btn" onclick="filterByBranch('Kimya', this)">Kimya</button>
+          <button class="filter-btn" onclick="filterByBranch('Biyoloji', this)">Biyoloji</button>
+          <button class="filter-btn" onclick="filterByBranch('Tarih', this)">Tarih</button>
+          <button class="filter-btn" onclick="filterByBranch('Coğrafya', this)">Coğrafya</button>
+          <button class="filter-btn" onclick="filterByBranch('İngilizce', this)">İngilizce</button>
+          <button class="filter-btn" onclick="filterByBranch('Rehberlik', this)">Rehberlik</button>
+        </div>
+
+        <div id="teachers-grid" class="students-grid"></div>
+      </section>
+
+      <!-- BÖLÜM: İLETİŞİM (AYRI MESAJLAŞMA ALANI) -->
+      <section id="section-messages" class="app-section" style="display: none;">
+        <div class="section-header">
+          <div>
+            <h2>İletişim</h2>
+            <span id="messages-school-badge" class="school-badge"></span>
+          </div>
+        </div>
+
+        <div class="chat-layout">
+          <div class="chat-sidebar">
+            <div class="chat-sidebar-title" id="chat-list-title">Kişiler</div>
+            <div id="chat-contacts" class="chat-contacts"></div>
+          </div>
+
+          <div class="chat-window">
+            <div class="chat-header" id="chat-header">Bir kişi seçin</div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div id="chat-restriction-banner" class="chat-restriction-banner" style="display: none;"></div>
+            <div class="chat-input-row">
+              <label for="chat-image-input" id="chat-image-label" class="image-btn" title="Resim gönder">📷</label>
+              <input type="file" id="chat-image-input" accept="image/*" style="display: none;" onchange="sendImageMessage(event)">
+              <input type="text" id="chat-input" placeholder="Mesajınızı yazın..." onkeypress="if(event.key==='Enter') sendMessage()">
+              <button id="chat-send-btn" class="primary-btn auto-w" onclick="sendMessage()">Gönder</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BÖLÜM: AYARLAR -->
+      <section id="section-settings" class="app-section" style="display: none;">
+        <div class="section-header">
+          <h2>Ayarlar</h2>
+        </div>
+
+        <div class="card">
+          <h3>Profil Resmi</h3>
+          <div class="settings-avatar-row">
+            <img id="settings-avatar-preview" class="avatar large" src="" alt="Profil">
+            <div>
+              <input type="file" id="avatar-upload" accept="image/*" onchange="updateAvatar(event)">
+              <p class="hint">Bilgisayarınızdan bir fotoğraf seçin (JPG, PNG).</p>
+            </div>
+          </div>
+          <p id="avatar-message" class="message"></p>
+        </div>
+
+        <div class="card">
+          <h3>Şifre Güncelleme</h3>
+          <div class="settings-form">
+            <div class="input-group">
+              <input type="password" id="old-password" placeholder="Mevcut Şifreniz">
+            </div>
+            <div class="input-group">
+              <input type="password" id="new-password" placeholder="Yeni Şifre">
+            </div>
+            <div class="input-group">
+              <input type="password" id="confirm-password" placeholder="Yeni Şifre (Tekrar)">
+            </div>
+            <button class="primary-btn auto-w" onclick="updatePassword()">Şifreyi Güncelle</button>
+            <p id="password-message" class="message"></p>
+          </div>
+        </div>
+
+        <div class="card danger-card">
+          <h3>Hesabı Sil</h3>
+          <p class="hint danger-text">Hesabınızı kalıcı olarak silerseniz ilgili verileriniz bu cihazdan kaldırılır.</p>
+          <button class="delete-student-btn danger-action-btn" onclick="deleteOwnAccount()">🗑️ Hesabımı Kalıcı Olarak Sil</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ÖĞRENCİ DETAY PENCERESİ (MODAL - SADECE ÖĞRETMEN) -->
+  <div id="student-modal" class="modal-overlay" style="display: none;" onclick="if(event.target===this) closeStudentModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-user">
+          <img id="modal-avatar" class="avatar large" src="" alt="Öğrenci">
+          <div>
+            <h3 id="modal-name">Öğrenci Adı</h3>
+            <p id="modal-meta" class="brand-subtitle"></p>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="modal-delete-btn" class="delete-student-btn">🗑️ Kaydı Sil</button>
+          <button class="close-btn" onclick="closeStudentModal()">✕</button>
+        </div>
+      </div>
+      <div id="modal-summary" class="stats-grid small"></div>
+      <div class="modal-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tarih</th>
+              <th>Ders</th>
+              <th>Çözülen</th>
+              <th>Doğru</th>
+              <th>Yanlış</th>
+            </tr>
+          </thead>
+          <tbody id="modal-records-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentRole = 'student';
+    let isRegisterMode = false;
+    let currentUser = null;
+    let selectedGradeFilter = 'all';
+    let selectedBranchFilter = 'all';
+    let activeChatEmail = null;
+
+    const RAW_STUDENT_KEY = 'Koc.Ogrenci';
+    const RAW_TEACHER_KEY = 'Koc.Ogretmen';
+
+    const SCHOOLS_BY_CITY = {
+      "Adana": ["Adana Fen Lisesi", "Seyhan Anadolu Lisesi", "Çukurova Anadolu Lisesi"],
+      "Ankara": ["Ankara Fen Lisesi", "Atatürk Anadolu Lisesi", "Çankaya Anadolu Lisesi"],
+      "Antalya": ["Antalya Anadolu Lisesi", "Muratpaşa Fen Lisesi", "Kepez Anadolu Lisesi"],
+      "Bursa": ["Bursa Tofaş Fen Lisesi", "Osmangazi Anadolu Lisesi", "Nilüfer Anadolu Lisesi"],
+      "Diyarbakır": ["Diyarbakır Fen Lisesi", "Bağlar Anadolu Lisesi", "Yenişehir Anadolu Lisesi"],
+      "Erzurum": ["Erzurum İbrahim Hakkı Fen Lisesi", "Yakutiye Anadolu Lisesi", "Palandöken Anadolu Lisesi"],
+      "Eskişehir": ["Eskişehir Fatih Fen Lisesi", "Odunpazarı Anadolu Lisesi", "Tepebaşı Anadolu Lisesi"],
+      "Gaziantep": ["Gaziantep Vehbi Dinçerler Fen Lisesi", "Şahinbey Anadolu Lisesi", "Şehitkamil Anadolu Lisesi"],
+      "İstanbul": ["İstanbul Atatürk Fen Lisesi", "Kabataş Erkek Lisesi", "Kadıköy Anadolu Lisesi", "Beşiktaş Sakıp Sabancı Anadolu Lisesi"],
+      "İzmir": ["İzmir Fen Lisesi", "Bornova Anadolu Lisesi", "Karşıyaka Anadolu Lisesi"],
+      "Kayseri": ["Kayseri Fen Lisesi", "Melikgazi Anadolu Lisesi", "Kocasinan Anadolu Lisesi"],
+      "Konya": ["Konya Meram Fen Lisesi", "Selçuklu Anadolu Lisesi", "Karatay Anadolu Lisesi"],
+      "Mersin": ["Mersin Fen Lisesi", "Yenişehir Anadolu Lisesi", "Mezitli Anadolu Lisesi"],
+      "Nevşehir": ["Nevşehir Fen Lisesi", "Nevşehir Anadolu Lisesi", "15 Temmuz Şehitleri Anadolu Lisesi", "Ürgüp Anadolu Lisesi", "Avanos Anadolu Lisesi"],
+      "Samsun": ["Samsun Garip Zeycan Yıldırım Fen Lisesi", "Atakum Anadolu Lisesi", "İlkadım Anadolu Lisesi"],
+      "Trabzon": ["Trabzon Yomra Fen Lisesi", "Ortahisar Anadolu Lisesi", "Akçaabat Anadolu Lisesi"]
+    };
+
+    const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+        <rect width="100" height="100" fill="#cbd5e1"/>
+        <circle cx="50" cy="38" r="18" fill="#64748b"/>
+        <path d="M20 88c4-18 18-28 30-28s26 10 30 28" fill="#64748b"/>
+      </svg>`
+    );
+
+    async function hashText(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const encoded = new TextEncoder().encode(text);
+        const digest = await window.crypto.subtle.digest('SHA-256', encoded);
+        return Array.from(new Uint8Array(digest))
+          .map(b => b.toString(16).padStart(2, '0'))
+          .join('');
+      }
+      return text;
+    }
+
+    function populateCities() {
+      const citySelect = document.getElementById('auth-city');
+      if (!citySelect) return;
+      citySelect.innerHTML = '<option value="">İl Seçin</option>' +
+        Object.keys(SCHOOLS_BY_CITY)
+          .sort((a, b) => a.localeCompare(b, 'tr'))
+          .map(city => `<option value="${city}">${city}</option>`)
+          .join('');
+    }
+
+    function populateSchools() {
+      const city = document.getElementById('auth-city').value;
+      const schoolSelect = document.getElementById('auth-school');
+      const customGroup = document.getElementById('custom-school-group');
+
+      if (!city) {
+        schoolSelect.innerHTML = '<option value="">Önce İl Seçin</option>';
+        customGroup.style.display = 'none';
+        return;
+      }
+
+      const schools = SCHOOLS_BY_CITY[city] || [];
+      schoolSelect.innerHTML =
+        '<option value="">Okul Seçin</option>' +
+        schools.map(s => `<option value="${s}">${s}</option>`).join('') +
+        '<option value="__OTHER__">Diğer (Okulumu Yazacağım)</option>';
+
+      customGroup.style.display = 'none';
+      document.getElementById('auth-custom-school').value = '';
+    }
+
+    function toggleCustomSchoolInput() {
+      const schoolSelect = document.getElementById('auth-school');
+      const customGroup = document.getElementById('custom-school-group');
+      const isOther = schoolSelect.value === '__OTHER__';
+      customGroup.style.display = isOther ? 'block' : 'none';
+      if (!isOther) {
+        document.getElementById('auth-custom-school').value = '';
+      }
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem('kocluk_users')) || [];
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem('kocluk_users', JSON.stringify(users));
+    }
+
+    function getRecords() {
+      return JSON.parse(localStorage.getItem('kocluk_records')) || [];
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem('kocluk_records', JSON.stringify(records));
+    }
+
+    function getMessages() {
+      return JSON.parse(localStorage.getItem('kocluk_messages')) || [];
+    }
+
+    function saveMessages(messages) {
+      localStorage.setItem('kocluk_messages', JSON.stringify(messages));
+    }
+
+    function isSameSchool(userA, userB) {
+      if (!userA || !userB) return false;
+      const cityA = (userA.city || '').trim().toLowerCase();
+      const cityB = (userB.city || '').trim().toLowerCase();
+      const schoolA = (userA.school || '').trim().toLowerCase();
+      const schoolB = (userB.school || '').trim().toLowerCase();
+      if (!schoolA && !schoolB) return true;
+      return cityA === cityB && schoolA === schoolB;
+    }
+
+    function isSameGradeStudent(sender, recipient) {
+      if (!sender || !recipient) return false;
+      if (sender.role !== 'student' || recipient.role !== 'student') return false;
+      if (!sender.grade || !recipient.grade) return false;
+      return String(sender.grade).trim() === String(recipient.grade).trim();
+    }
+
+    function showMessage(id, text, type) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = `message ${type}`;
+    }
+
+    function togglePasswordVisibility(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!input || !btn) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.textContent = isHidden ? 'Gizle' : 'Göster';
+    }
+
+    function saveSession() {
+      const remember = document.getElementById('remember-me').checked;
+      if (remember && currentUser) {
+        localStorage.setItem('kocluk_session', JSON.stringify({
+          email: currentUser.email,
+          role: currentUser.role
+        }));
+      } else {
+        localStorage.removeItem('kocluk_session');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      populateCities();
+      const saved = JSON.parse(localStorage.getItem('kocluk_session'));
+      if (!saved) return;
+
+      const user = getUsers().find(u => u.email === saved.email && u.role === saved.role);
+      if (user) {
+        currentUser = user;
+        openApp();
+      }
+    });
+
+    function selectRole(role) {
+      currentRole = role;
+      document.getElementById('tab-student').classList.toggle('active', role === 'student');
+      document.getElementById('tab-teacher').classList.toggle('active', role === 'teacher');
+      updateFormText();
+      showMessage('auth-message', '', '');
+    }
+
+    function toggleMode(e) {
+      e.preventDefault();
+      isRegisterMode = !isRegisterMode;
+      updateFormText();
+      showMessage('auth-message', '', '');
+    }
+
+    function updateFormText() {
+      const roleLabel = currentRole === 'student' ? 'Öğrenci' : 'Öğretmen';
+      document.getElementById('form-title').textContent = isRegisterMode
+        ? `${roleLabel} Kayıt Ol`
+        : `${roleLabel} Girişi`;
+      document.getElementById('auth-submit-btn').textContent = isRegisterMode ? 'Kayıt Ol' : 'Giriş Yap';
+      document.getElementById('register-fields').style.display = isRegisterMode ? 'block' : 'none';
+      document.getElementById('register-confirm-group').style.display = isRegisterMode ? 'block' : 'none';
+      document.getElementById('student-extra-fields').style.display = currentRole === 'student' ? 'block' : 'none';
+      document.getElementById('teacher-extra-fields').style.display = currentRole === 'teacher' ? 'block' : 'none';
+      document.getElementById('auth-email').placeholder = isRegisterMode
+        ? 'E-posta adresiniz'
+        : 'E-posta veya Ad Soyad';
+      document.getElementById('auth-password').placeholder = isRegisterMode
+        ? 'Şifre giriniz'
+        : 'Şifreniz';
+      document.getElementById('toggle-prompt').textContent = isRegisterMode
+        ? 'Zaten hesabınız var mı?'
+        : 'Hesabınız yok mu?';
+      document.getElementById('toggle-link').textContent = isRegisterMode ? 'Giriş Yap' : 'Kayıt Ol';
+    }
+
+    async function handleAuth() {
+      const name = document.getElementById('auth-name').value.trim();
+      const nameLower = name.toLowerCase();
+      const city = document.getElementById('auth-city').value;
+      const selectedSchool = document.getElementById('auth-school').value;
+      const customSchool = document.getElementById('auth-custom-school').value.trim();
+      const school = selectedSchool === '__OTHER__' ? customSchool : selectedSchool;
+      const grade = document.getElementById('auth-grade').value;
+      const schoolNo = document.getElementById('auth-school-no').value.trim();
+      const studentCode = document.getElementById('auth-student-code').value.trim();
+      const branch = document.getElementById('auth-branch').value;
+      const teacherCode = document.getElementById('auth-teacher-code').value.trim();
+      const loginInput = document.getElementById('auth-email').value.trim();
+      const emailLower = loginInput.toLowerCase();
+      const password = document.getElementById('auth-password').value;
+      const passwordConfirm = document.getElementById('auth-password-confirm').value;
+
+      if (!loginInput || !password) {
+        showMessage('auth-message', 'Bilgiler ve şifre boş bırakılamaz.', 'error');
+        return;
+      }
+
+      const users = getUsers();
+
+      if (isRegisterMode) {
+        if (!name) {
+          showMessage('auth-message', 'Lütfen ad ve soyadınızı (kullanıcı adınızı) girin.', 'error');
+          return;
+        }
+        if (!city) {
+          showMessage('auth-message', 'Lütfen il seçin.', 'error');
+          return;
+        }
+        if (!school) {
+          showMessage('auth-message', 'Lütfen okul seçin veya okul adını yazın.', 'error');
+          return;
+        }
+        if (password !== passwordConfirm) {
+          showMessage('auth-message', 'Girdiğiniz şifreler birbiriyle eşleşmiyor.', 'error');
+          return;
+        }
+        if (currentRole === 'student') {
+          if (!grade || !schoolNo) {
+            showMessage('auth-message', 'Lütfen sınıfınızı ve okul numaranızı girin.', 'error');
+            return;
+          }
+          const expectedStudentHash = await hashText(RAW_STUDENT_KEY);
+          const enteredStudentHash = await hashText(studentCode);
+          if (enteredStudentHash !== expectedStudentHash) {
+            showMessage('auth-message', 'Öğrenci kayıt şifresi hatalı.', 'error');
+            return;
+          }
+        }
+        if (currentRole === 'teacher') {
+          if (!branch) {
+            showMessage('auth-message', 'Lütfen branşınızı seçin.', 'error');
+            return;
+          }
+          const expectedTeacherHash = await hashText(RAW_TEACHER_KEY);
+          const enteredTeacherHash = await hashText(teacherCode);
+          if (enteredTeacherHash !== expectedTeacherHash) {
+            showMessage('auth-message', 'Öğretmen kayıt şifresi hatalı.', 'error');
+            return;
+          }
+        }
+
+        const alreadyExists = users.some(u =>
+          u.email === emailLower || u.name.trim().toLowerCase() === nameLower
+        );
+        if (alreadyExists) {
+          showMessage('auth-message', 'Bu e-posta veya kullanıcı adı sisteme kayıtlıdır.', 'error');
+          return;
+        }
+
+        const newUser = {
+          name,
+          email: emailLower,
+          password,
+          role: currentRole,
+          city,
+          school,
+          grade: currentRole === 'student' ? grade : '',
+          schoolNo: currentRole === 'student' ? schoolNo : '',
+          branch: currentRole === 'teacher' ? branch : '',
+          avatar: DEFAULT_AVATAR
+        };
+        users.push(newUser);
+        saveUsers(users);
+        currentUser = newUser;
+        document.getElementById('auth-student-code').value = '';
+        document.getElementById('auth-teacher-code').value = '';
+        document.getElementById('auth-password-confirm').value = '';
+        saveSession();
+        openApp();
+      } else {
+        const matchedAccount = users.find(u =>
+          u.email === emailLower || u.name.trim().toLowerCase() === emailLower
+        );
+        if (matchedAccount && matchedAccount.role !== currentRole) {
+          const accLabel = matchedAccount.role === 'teacher' ? 'Öğretmen' : 'Öğrenci';
+          showMessage('auth-message', `Bu hesap ${accLabel} olarak kayıtlı. Yukarıdan ${accLabel} sekmesini seçin.`, 'error');
+          return;
+        }
+
+        const user = users.find(u =>
+          u.role === currentRole &&
+          u.password === password &&
+          (u.email === emailLower || u.name.trim().toLowerCase() === emailLower)
+        );
+        if (!user) {
+          showMessage('auth-message', 'E-posta/ad soyad veya şifre hatalı.', 'error');
+          return;
+        }
+        currentUser = user;
+        saveSession();
+        openApp();
+      }
+    }
+
+    function openApp() {
+      document.getElementById('auth-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'flex';
+      document.getElementById('auth-password').value = '';
+      document.getElementById('auth-password-confirm').value = '';
+
+      updateSidebarUser();
+
+      const isTeacher = currentUser.role === 'teacher';
+      document.getElementById('nav-students').style.display = 'block';
+      document.getElementById('teacher-home').style.display = isTeacher ? 'block' : 'none';
+      document.getElementById('student-home').style.display = isTeacher ? 'none' : 'block';
+
+      activeChatEmail = null;
+      switchSection('home');
+    }
+
+    function updateSidebarUser() {
+      const avatar = currentUser.avatar || DEFAULT_AVATAR;
+      document.getElementById('sidebar-avatar').src = avatar;
+      document.getElementById('settings-avatar-preview').src = avatar;
+      document.getElementById('sidebar-name').textContent = currentUser.name;
+      document.getElementById('sidebar-role').textContent =
+        currentUser.role === 'teacher'
+          ? `Öğretmen • ${currentUser.branch || 'Genel'}`
+          : `${currentUser.grade || '-'}. Sınıf • No: ${currentUser.schoolNo || '-'}`;
+
+      const schoolText = currentUser.school
+        ? `${currentUser.school}${currentUser.city ? ` (${currentUser.city})` : ''}`
+        : 'Okul Belirtilmemiş';
+      document.getElementById('sidebar-school').textContent = schoolText;
+
+      const badgeLabel = `🏫 ${schoolText}`;
+      ['teacher-school-badge', 'student-school-badge', 'students-school-badge', 'teachers-school-badge', 'messages-school-badge']
+        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = badgeLabel;
+        });
+    }
+
+    function switchSection(section) {
+      document.querySelectorAll('.app-section').forEach(s => s.style.display = 'none');
+      document.getElementById(`section-${section}`).style.display = 'block';
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.section === section);
+      });
+
+      if (section === 'home') {
+        if (currentUser.role === 'teacher') renderTeacherHome();
+        else renderStudentRecords();
+      } else if (section === 'students') {
+        renderStudentsList();
+      } else if (section === 'teachers') {
+        renderTeachersList();
+      } else if (section === 'messages') {
+        renderChatContacts();
+        renderChatMessages();
+      }
+    }
+
+    function addRecord() {
+      const subject = document.getElementById('q-subject').value;
+      const total = parseInt(document.getElementById('q-total').value, 10);
+      const correct = parseInt(document.getElementById('q-correct').value, 10);
+      const wrong = parseInt(document.getElementById('q-wrong').value, 10);
+
+      if (isNaN(total) || isNaN(correct) || isNaN(wrong)) {
+        showMessage('record-message', 'Lütfen tüm sayı alanlarını doldurun.', 'error');
+        return;
+      }
+
+      const records = getRecords();
+      records.unshift({
+        studentEmail: currentUser.email,
+        studentName: currentUser.name,
+        city: currentUser.city || '',
+        school: currentUser.school || '',
+        grade: currentUser.grade,
+        schoolNo: currentUser.schoolNo,
+        subject,
+        date: new Date().toLocaleDateString('tr-TR'),
+        total,
+        correct,
+        wrong
+      });
+
+      saveRecords(records);
+      document.getElementById('q-total').value = '';
+      document.getElementById('q-correct').value = '';
+      document.getElementById('q-wrong').value = '';
+      showMessage('record-message', `${subject} kaydı eklendi!`, 'success');
+      renderStudentRecords();
+    }
+
+    function renderStudentRecords() {
+      const tbody = document.getElementById('student-records-body');
+      const myRecords = getRecords().filter(r => r.studentEmail === currentUser.email);
+
+      if (myRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5">Henüz kayıt eklemediniz.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = myRecords.map(r => `
+        <tr>
+          <td>${r.date}</td>
+          <td><strong>${r.subject || 'Genel'}</strong></td>
+          <td>${r.total}</td>
+          <td>${r.correct}</td>
+          <td>${r.wrong}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderTeacherHome() {
+      const query = (document.getElementById('home-search').value || '').trim().toLowerCase();
+      const allUsers = getUsers();
+      const schoolStudents = allUsers.filter(u => u.role === 'student' && isSameSchool(u, currentUser));
+      const schoolStudentEmails = new Set(schoolStudents.map(s => s.email));
+
+      const schoolRecords = getRecords().filter(r => {
+        if (r.school) {
+          return isSameSchool({ city: r.city, school: r.school }, currentUser);
+        }
+        return schoolStudentEmails.has(r.studentEmail);
+      });
+
+      const totalQuestions = schoolRecords.reduce((sum, r) => sum + (r.total || 0), 0);
+      const totalCorrect = schoolRecords.reduce((sum, r) => sum + (r.correct || 0), 0);
+
+      document.getElementById('teacher-stats').innerHTML = `
+        <div class="stat-card"><div class="stat-label">Okuldaki Öğrenci</div><div class="stat-value">${schoolStudents.length}</div></div>
+        <div class="stat-card"><div class="stat-label">Okul Toplam Çözülen</div><div class="stat-value">${totalQuestions}</div></div>
+        <div class="stat-card"><div class="stat-label">Okul Toplam Doğru</div><div class="stat-value">${totalCorrect}</div></div>
+      `;
+
+      const filtered = schoolRecords.filter(r =>
+        !query ||
+        (r.studentName || '').toLowerCase().includes(query) ||
+        (r.schoolNo || '').toLowerCase().includes(query) ||
+        (r.subject || '').toLowerCase().includes(query)
+      );
+
+      const tbody = document.getElementById('teacher-home-records');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7">Okulunuza ait kayıt bulunamadı.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => `
+        <tr>
+          <td>${r.studentName}</td>
+          <td>${r.grade || '-'}. Sınıf / ${r.schoolNo || '-'}</td>
+          <td><strong>${r.subject || 'Genel'}</strong></td>
+          <td>${r.date}</td>
+          <td>${r.total}</td>
+          <td>${r.correct}</td>
+          <td>${r.wrong}</td>
+        </tr>
+      `).join('');
+    }
+
+    function filterByGrade(grade, btn) {
+      selectedGradeFilter = grade;
+      document.querySelectorAll('#section-students .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderStudentsList();
+    }
+
+    function renderStudentsList() {
+      const query = (document.getElementById('student-search').value || '').trim().toLowerCase();
+      const records = getRecords();
+      const isTeacher = currentUser.role === 'teacher';
+
+      const students = getUsers().filter(u => {
+        if (u.role !== 'student') return false;
+        if (!isSameSchool(u, currentUser)) return false;
+        if (selectedGradeFilter !== 'all' && String(u.grade) !== selectedGradeFilter) return false;
+        if (!query) return true;
+        return u.name.toLowerCase().includes(query) || (u.schoolNo || '').toLowerCase().includes(query);
+      });
+
+      const grid = document.getElementById('students-grid');
+      if (students.length === 0) {
+        grid.innerHTML = '<div class="card">Okulunuzda bu kriterlere uygun öğrenci bulunamadı.</div>';
+        return;
+      }
+
+      grid.innerHTML = students.map(s => {
+        const sRecords = records.filter(r => r.studentEmail === s.email);
+        const total = sRecords.reduce((sum, r) => sum + (r.total || 0), 0);
+        const correct = sRecords.reduce((sum, r) => sum + (r.correct || 0), 0);
+        const isSelf = !isTeacher && s.email === currentUser.email;
+        const sameGrade = !isTeacher && !isSelf && isSameGradeStudent(currentUser, s);
+
+        let cardAction = '';
+        let cardTitle = '';
+        if (isTeacher) {
+          cardAction = `onclick="openStudentModal('${s.email}')"`;
+          cardTitle = 'Geçmiş ve güncel soruları görmek için tıklayın';
+        } else if (isSelf) {
+          cardTitle = 'Bu sizin profiliniz';
+        } else {
+          cardAction = `onclick="startChatWith('${s.email}')"`;
+          cardTitle = sameGrade
+            ? 'Aynı sınıf düzeyindeki öğrenciye mesaj gönderilemez (detayı iletişim ekranında görün)'
+            : 'Mesajlaşma ekranında bu öğrenciyi aç';
+        }
+
+        const extraInfo = isTeacher
+          ? `<div class="student-card-stats">Toplam: ${total} soru (${correct} D)</div>`
+          : sameGrade
+            ? `<span class="same-grade-note">Aynı sınıf (mesaj kapalı)</span>`
+            : '';
+
+        const deleteBtn = isTeacher
+          ? `<button class="card-delete-btn" title="Öğrenci kaydını sil" onclick="event.stopPropagation(); deleteStudent('${s.email}')">🗑️</button>`
+          : '';
+
+        return `
+          <div class="student-card" ${cardAction} title="${cardTitle}">
+            <div class="student-card-info">
+              <img class="avatar" src="${s.avatar || DEFAULT_AVATAR}" alt="${s.name}">
+              <div>
+                <div class="student-card-name">${s.name} ${isSelf ? '(Siz)' : ''}</div>
+                <div class="student-card-meta">${s.grade || '-'}. Sınıf • Okul No: ${s.schoolNo || '-'}</div>
+                ${extraInfo}
+              </div>
+            </div>
+            ${deleteBtn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function deleteStudent(email) {
+      if (currentUser.role !== 'teacher') return;
+      const student = getUsers().find(u => u.email === email && u.role === 'student' && isSameSchool(u, currentUser));
+      if (!student) return;
+
+      const ok = confirm(`${student.name} adlı öğrencinin kaydını, soru geçmişini ve mesajlarını silmek istediğinize emin misiniz?`);
+      if (!ok) return;
+
+      saveUsers(getUsers().filter(u => !(u.email === email && u.role === 'student')));
+      saveRecords(getRecords().filter(r => r.studentEmail !== email));
+      saveMessages(getMessages().filter(m => m.from !== email && m.to !== email));
+
+      if (activeChatEmail === email) activeChatEmail = null;
+
+      closeStudentModal();
+      renderStudentsList();
+      renderTeacherHome();
+    }
+
+    function openStudentModal(email) {
+      if (currentUser.role !== 'teacher') return;
+      const student = getUsers().find(u => u.email === email && u.role === 'student' && isSameSchool(u, currentUser));
+      if (!student) return;
+
+      const sRecords = getRecords().filter(r => r.studentEmail === email);
+      const total = sRecords.reduce((sum, r) => sum + (r.total || 0), 0);
+      const correct = sRecords.reduce((sum, r) => sum + (r.correct || 0), 0);
+      const wrong = sRecords.reduce((sum, r) => sum + (r.wrong || 0), 0);
+
+      document.getElementById('modal-avatar').src = student.avatar || DEFAULT_AVATAR;
+      document.getElementById('modal-name').textContent = student.name;
+      document.getElementById('modal-meta').textContent = `${student.grade || '-'}. Sınıf • Okul No: ${student.schoolNo || '-'}`;
+      document.getElementById('modal-delete-btn').onclick = () => deleteStudent(student.email);
+      document.getElementById('modal-summary').innerHTML = `
+        <div class="stat-card"><div class="stat-label">Toplam Çözülen</div><div class="stat-value">${total}</div></div>
+        <div class="stat-card"><div class="stat-label">Doğru</div><div class="stat-value">${correct}</div></div>
+        <div class="stat-card"><div class="stat-label">Yanlış</div><div class="stat-value">${wrong}</div></div>
+      `;
+
+      const tbody = document.getElementById('modal-records-body');
+      if (sRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5">Bu öğrenci henüz soru kaydı eklememiş.</td></tr>';
+      } else {
+        tbody.innerHTML = sRecords.map(r => `
+          <tr>
+            <td>${r.date}</td>
+            <td><strong>${r.subject || 'Genel'}</strong></td>
+            <td>${r.total}</td>
+            <td>${r.correct}</td>
+            <td>${r.wrong}</td>
+          </tr>
+        `).join('');
+      }
+
+      document.getElementById('student-modal').style.display = 'flex';
+    }
+
+    function closeStudentModal() {
+      document.getElementById('student-modal').style.display = 'none';
+    }
+
+    function filterByBranch(branch, btn) {
+      selectedBranchFilter = branch;
+      document.querySelectorAll('#branch-filters .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTeachersList();
+    }
+
+    function renderTeachersList() {
+      const query = (document.getElementById('teacher-search').value || '').trim().toLowerCase();
+      const teachers = getUsers().filter(u => {
+        if (u.role !== 'teacher') return false;
+        if (!isSameSchool(u, currentUser)) return false;
+        if (selectedBranchFilter !== 'all' && u.branch !== selectedBranchFilter) return false;
+        if (!query) return true;
+        return u.name.toLowerCase().includes(query) || (u.branch || '').toLowerCase().includes(query);
+      });
+
+      const grid = document.getElementById('teachers-grid');
+      if (teachers.length === 0) {
+        grid.innerHTML = '<div class="card">Okulunuzda bu kriterlere uygun öğretmen bulunamadı.</div>';
+        return;
+      }
+
+      grid.innerHTML = teachers.map(t => {
+        const isMe = t.email === currentUser.email && currentUser.role === 'teacher';
+        return `
+          <div class="student-card" onclick="${isMe ? '' : `startChatWith('${t.email}')`}" title="${isMe ? 'Bu sizin profiliniz' : 'Mesajlaşma ekranına git'}">
+            <div class="student-card-info">
+              <img class="avatar" src="${t.avatar || DEFAULT_AVATAR}" alt="${t.name}">
+              <div>
+                <div class="student-card-name">${t.name} ${isMe ? '(Siz)' : ''}</div>
+                <span class="branch-badge">${t.branch || 'Genel'}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startChatWith(email) {
+      activeChatEmail = email;
+      switchSection('messages');
+    }
+
+    function renderChatContacts() {
+      const allUsers = getUsers();
+      const contacts = allUsers.filter(u => {
+        if (u.email === currentUser.email && u.role === currentUser.role) return false;
+        if (!isSameSchool(u, currentUser)) return false;
+        return true;
+      });
+
+      document.getElementById('chat-list-title').textContent =
+        currentUser.role === 'teacher' ? 'Okuldaki Kişiler' : 'Öğretmenler ve Öğrenciler';
+
+      const list = document.getElementById('chat-contacts');
+      if (contacts.length === 0) {
+        list.innerHTML = '<div style="padding:14px;font-size:13px;color:#64748b;">Okulunuzda henüz kayıtlı kişi yok.</div>';
+        return;
+      }
+
+      if (!activeChatEmail || !contacts.some(c => c.email === activeChatEmail)) {
+        activeChatEmail = contacts[0].email;
+      }
+
+      list.innerHTML = contacts.map(c => {
+        const blockedByGrade = isSameGradeStudent(currentUser, c);
+        const subText = c.role === 'student'
+          ? `${c.grade}. Sınıf • No: ${c.schoolNo}${blockedByGrade ? ' • Mesaj kapalı' : ''}`
+          : `Öğretmen • ${c.branch || 'Genel'}`;
+
+        return `
+          <div class="chat-contact ${c.email === activeChatEmail ? 'active' : ''}" onclick="selectChat('${c.email}')">
+            <img class="avatar" src="${c.avatar || DEFAULT_AVATAR}" alt="${c.name}" style="width:36px;height:36px;">
+            <div>
+              <div style="font-weight:600;font-size:14px;">${c.name}</div>
+              <div style="font-size:11px;color:${blockedByGrade ? '#b45309' : '#64748b'};">${subText}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectChat(email) {
+      activeChatEmail = email;
+      renderChatContacts();
+      renderChatMessages();
+    }
+
+    function updateChatComposerState(otherUser) {
+      const banner = document.getElementById('chat-restriction-banner');
+      const input = document.getElementById('chat-input');
+      const sendBtn = document.getElementById('chat-send-btn');
+      const imgLabel = document.getElementById('chat-image-label');
+      const imgInput = document.getElementById('chat-image-input');
+
+      if (!otherUser) {
+        banner.style.display = 'none';
+        input.disabled = true;
+        sendBtn.disabled = true;
+        imgInput.disabled = true;
+        imgLabel.classList.add('disabled');
+        return;
+      }
+
+      if (isSameGradeStudent(currentUser, otherUser)) {
+        banner.textContent = `Aynı sınıf düzeyindeki (${otherUser.grade}. Sınıf) öğrencilere mesaj gönderilemez.`;
+        banner.style.display = 'block';
+        input.disabled = true;
+        sendBtn.disabled = true;
+        imgInput.disabled = true;
+        imgLabel.classList.add('disabled');
+        input.placeholder = 'Aynı sınıftaki öğrenciye mesaj kapalı';
+      } else {
+        banner.style.display = 'none';
+        input.disabled = false;
+        sendBtn.disabled = false;
+        imgInput.disabled = false;
+        imgLabel.classList.remove('disabled');
+        input.placeholder = 'Mesajınızı yazın...';
+      }
+    }
+
+    function renderChatMessages() {
+      const header = document.getElementById('chat-header');
+      const box = document.getElementById('chat-messages');
+
+      if (!activeChatEmail) {
+        header.textContent = 'Bir kişi seçin';
+        box.innerHTML = '';
+        updateChatComposerState(null);
+        return;
+      }
+
+      const other = getUsers().find(u => u.email === activeChatEmail);
+      header.textContent = other
+        ? `${other.name} (${other.role === 'student' ? `${other.grade}. Sınıf` : other.branch || 'Öğretmen'})`
+        : activeChatEmail;
+
+      updateChatComposerState(other);
+
+      const msgs = getMessages().filter(m =>
+        (m.from === currentUser.email && m.to === activeChatEmail) ||
+        (m.from === activeChatEmail && m.to === currentUser.email)
+      );
+
+      if (msgs.length === 0) {
+        box.innerHTML = '<div style="color:#64748b;font-size:13px;text-align:center;margin-top:20px;">Henüz mesaj yok.</div>';
+        return;
+      }
+
+      box.innerHTML = msgs.map(m => `
+        <div class="msg-bubble ${m.from === currentUser.email ? 'mine' : 'theirs'}">
+          ${m.image ? `<img src="${m.image}" class="msg-image" onclick="window.open('${m.image}', '_blank')" alt="Gönderilen resim">` : ''}
+          ${m.text ? `<div>${m.text}</div>` : ''}
+          <div class="msg-time">${m.time}</div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text || !activeChatEmail) return;
+
+      const other = getUsers().find(u => u.email === activeChatEmail);
+      if (isSameGradeStudent(currentUser, other)) {
+        updateChatComposerState(other);
+        return;
+      }
+
+      const messages = getMessages();
+      messages.push({
+        from: currentUser.email,
+        to: activeChatEmail,
+        text,
+        image: '',
+        time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+      });
+      saveMessages(messages);
+      input.value = '';
+      renderChatMessages();
+    }
+
+    function sendImageMessage(event) {
+      const file = event.target.files[0];
+      if (!file || !activeChatEmail) return;
+
+      const other = getUsers().find(u => u.email === activeChatEmail);
+      if (isSameGradeStudent(currentUser, other)) {
+        updateChatComposerState(other);
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const messages = getMessages();
+        messages.push({
+          from: currentUser.email,
+          to: activeChatEmail,
+          text: '',
+          image: e.target.result,
+          time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+        });
+        saveMessages(messages);
+        renderChatMessages();
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function updateAvatar(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const dataUrl = e.target.result;
+        const users = getUsers();
+        const idx = users.findIndex(u => u.email === currentUser.email && u.role === currentUser.role);
+        if (idx !== -1) {
+          users[idx].avatar = dataUrl;
+          saveUsers(users);
+          currentUser.avatar = dataUrl;
+          updateSidebarUser();
+          showMessage('avatar-message', 'Profil resmi güncellendi!', 'success');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updatePassword() {
+      const oldPass = document.getElementById('old-password').value;
+      const newPass = document.getElementById('new-password').value;
+      const confirmPass = document.getElementById('confirm-password').value;
+
+      if (!oldPass || !newPass || !confirmPass) {
+        showMessage('password-message', 'Lütfen tüm alanları doldurun.', 'error');
+        return;
+      }
+      if (oldPass !== currentUser.password) {
+        showMessage('password-message', 'Mevcut şifre hatalı.', 'error');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showMessage('password-message', 'Yeni şifreler birbiriyle eşleşmiyor.', 'error');
+        return;
+      }
+
+      const users = getUsers();
+      const idx = users.findIndex(u => u.email === currentUser.email && u.role === currentUser.role);
+      if (idx !== -1) {
+        users[idx].password = newPass;
+        saveUsers(users);
+        currentUser.password = newPass;
+        document.getElementById('old-password').value = '';
+        document.getElementById('new-password').value = '';
+        document.getElementById('confirm-password').value = '';
+        showMessage('password-message', 'Şifreniz başarıyla güncellendi!', 'success');
+      }
+    }
+
+    function deleteOwnAccount() {
+      if (!currentUser) return;
+
+      const ok = confirm('Hesabınızı kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.');
+      if (!ok) return;
+
+      const targetEmail = currentUser.email;
+      const targetRole = currentUser.role;
+
+      saveUsers(getUsers().filter(u => !(u.email === targetEmail && u.role === targetRole)));
+      if (targetRole === 'student') {
+        saveRecords(getRecords().filter(r => r.studentEmail !== targetEmail));
+      }
+      saveMessages(getMessages().filter(m => m.from !== targetEmail && m.to !== targetEmail));
+      localStorage.removeItem('kocluk_session');
+
+      currentUser = null;
+      activeChatEmail = null;
+      document.getElementById('app-screen').style.display = 'none';
+      document.getElementById('auth-screen').style.display = 'flex';
+      showMessage('auth-message', 'Hesabınız silindi.', 'success');
+    }
+
+    function logout() {
+      currentUser = null;
+      activeChatEmail = null;
+      localStorage.removeItem('kocluk_session');
+      document.getElementById('app-screen').style.display = 'none';
+      document.getElementById('auth-screen').style.display = 'flex';
+      showMessage('auth-message', '', '');
+    }
+  </script>
+</body>
+</html>

@@ -971,7 +971,7 @@
 
           <div class="input-group">
             <select id="auth-school" onchange="toggleCustomSchoolInput()">
-              <option value="">Önce İl Seçin</option>
+              <option value="">Okul Seçin</option>
             </select>
           </div>
 
@@ -1075,7 +1075,7 @@
       <nav class="nav-menu">
         <button class="nav-item active" data-section="home" onclick="switchSection('home')">🏠 Ana Ekran</button>
         <button class="nav-item" id="nav-students" data-section="students" onclick="switchSection('students')">👥 Öğrenciler</button>
-        <button class="nav-item" data-section="teachers" onclick="switchSection('teachers')">👨‍🏫 Öğretmenler</button>
+        <button class="nav-item" id="nav-teachers" data-section="teachers" onclick="switchSection('teachers')">👨‍🏫 Öğretmenler</button>
         <button class="nav-item" data-section="messages" onclick="switchSection('messages')">💬 İletişim</button>
         <button class="nav-item" data-section="settings" onclick="switchSection('settings')">⚙️ Ayarlar</button>
       </nav>
@@ -1337,22 +1337,16 @@
     const RAW_TEACHER_KEY = 'Koc.Ogretmen';
 
     const SCHOOLS_BY_CITY = {
-      "Adana": ["Adana Fen Lisesi", "Seyhan Anadolu Lisesi", "Çukurova Anadolu Lisesi"],
-      "Ankara": ["Ankara Fen Lisesi", "Atatürk Anadolu Lisesi", "Çankaya Anadolu Lisesi"],
-      "Antalya": ["Antalya Anadolu Lisesi", "Muratpaşa Fen Lisesi", "Kepez Anadolu Lisesi"],
-      "Bursa": ["Bursa Tofaş Fen Lisesi", "Osmangazi Anadolu Lisesi", "Nilüfer Anadolu Lisesi"],
-      "Diyarbakır": ["Diyarbakır Fen Lisesi", "Bağlar Anadolu Lisesi", "Yenişehir Anadolu Lisesi"],
-      "Erzurum": ["Erzurum İbrahim Hakkı Fen Lisesi", "Yakutiye Anadolu Lisesi", "Palandöken Anadolu Lisesi"],
-      "Eskişehir": ["Eskişehir Fatih Fen Lisesi", "Odunpazarı Anadolu Lisesi", "Tepebaşı Anadolu Lisesi"],
-      "Gaziantep": ["Gaziantep Vehbi Dinçerler Fen Lisesi", "Şahinbey Anadolu Lisesi", "Şehitkamil Anadolu Lisesi"],
-      "İstanbul": ["İstanbul Atatürk Fen Lisesi", "Kabataş Erkek Lisesi", "Kadıköy Anadolu Lisesi", "Beşiktaş Sakıp Sabancı Anadolu Lisesi"],
-      "İzmir": ["İzmir Fen Lisesi", "Bornova Anadolu Lisesi", "Karşıyaka Anadolu Lisesi"],
-      "Kayseri": ["Kayseri Fen Lisesi", "Melikgazi Anadolu Lisesi", "Kocasinan Anadolu Lisesi"],
-      "Konya": ["Konya Meram Fen Lisesi", "Selçuklu Anadolu Lisesi", "Karatay Anadolu Lisesi"],
-      "Mersin": ["Mersin Fen Lisesi", "Yenişehir Anadolu Lisesi", "Mezitli Anadolu Lisesi"],
-      "Nevşehir": ["Nevşehir Fen Lisesi", "Nevşehir Anadolu Lisesi", "15 Temmuz Şehitleri Anadolu Lisesi", "Ürgüp Anadolu Lisesi", "Avanos Anadolu Lisesi"],
-      "Samsun": ["Samsun Garip Zeycan Yıldırım Fen Lisesi", "Atakum Anadolu Lisesi", "İlkadım Anadolu Lisesi"],
-      "Trabzon": ["Trabzon Yomra Fen Lisesi", "Ortahisar Anadolu Lisesi", "Akçaabat Anadolu Lisesi"]
+      "Nevşehir": [
+        "Nevşehir Mesleki ve Teknik Anadolu Lisesi",
+        "Nevşehir Anadolu İmam Hatip Lisesi",
+        "Recep Tayyip Erdoğan Proje Anadolu İmam Hatip Lisesi",
+        "Nevşehir Fen Lisesi",
+        "Nevşehir Anadolu Lisesi",
+        "15 Temmuz Şehitleri Anadolu Lisesi",
+        "Ürgüp Anadolu Lisesi",
+        "Avanos Anadolu Lisesi"
+      ]
     };
 
     const DEFAULT_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -1377,11 +1371,14 @@
     function populateCities() {
       const citySelect = document.getElementById('auth-city');
       if (!citySelect) return;
+      const cities = Object.keys(SCHOOLS_BY_CITY).sort((a, b) => a.localeCompare(b, 'tr'));
       citySelect.innerHTML = '<option value="">İl Seçin</option>' +
-        Object.keys(SCHOOLS_BY_CITY)
-          .sort((a, b) => a.localeCompare(b, 'tr'))
-          .map(city => `<option value="${city}">${city}</option>`)
-          .join('');
+        cities.map(city => `<option value="${city}">${city}</option>`).join('');
+
+      if (cities.includes('Nevşehir')) {
+        citySelect.value = 'Nevşehir';
+        populateSchools();
+      }
     }
 
     function populateSchools() {
